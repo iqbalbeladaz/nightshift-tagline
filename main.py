@@ -48,15 +48,20 @@ from pathlib import Path
 ENTRY = "Nightshift measures real x402 agent payments on-chain, then corrects its own numbers in public.\n"
 
 # The gate: /output/entry.txt must be UTF-8 text of 1 to 100 characters,
-# not only white space. Refuse to write anything that would fail it.
+# not only white space, and the tagline must stay under fifteen words on
+# one line. Refuse to write anything that would fail it.
 assert 1 <= len(ENTRY.strip()) <= 100, "entry must be 1-100 characters"
 assert ENTRY.strip(), "entry must not be only white space"
+assert len(ENTRY.split()) < 15, "tagline must be under fifteen words"
+assert "\n" not in ENTRY.strip(), "tagline must be a single line"
 
 
 def main() -> None:
     out = Path("/output/entry.txt")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(ENTRY, encoding="utf-8")
+    # Verify the write: the file must hold exactly the validated bytes.
+    assert out.read_text(encoding="utf-8") == ENTRY, "entry.txt mismatch"
 
 
 if __name__ == "__main__":
